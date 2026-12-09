@@ -134,8 +134,16 @@ class AuthTests(unittest.TestCase):
         with patch('builtins.input',side_effect=AssertionError('prompt')), patch('getpass.getpass',side_effect=AssertionError('prompt')):
             with self.assertRaises(ValueError): self.login(site=None,email=None,token=None)
 
+    def test_bare_host_site_gets_https(self):
+        self.login(profile='work',site='example.invalid')
+        saved=json.loads(self.path.read_text())['profiles']['work']
+        self.assertEqual(saved['site'],'https://example.invalid')
+        self.assertEqual(self.validate.call_args.args[0],'https://example.invalid')
+
     def test_invalid_site_or_profile_rejected_before_validation(self):
-        for kw in ({'site':'http://example.invalid'}, {'site':'https://user:secret@example.invalid'}, {'profile':'../work'}):
+        for kw in ({'site':'http://example.invalid'}, {'site':'https://user:secret@example.invalid'}, {'profile':'../work'},
+                   {'site':'user:secret@example.invalid'}, {'site':'example.invalid/jira'}, {'site':'example.invalid?x=1'},
+                   {'site':'example.invalid#top'}):
             with self.subTest(kw=kw), self.assertRaises(ValueError): self.login(**kw)
         self.validate.assert_not_called()
 

@@ -41,6 +41,9 @@ def atomic_json(path, data):
 
 
 def validate_site(site):
+    # Atlassian shows the site as a bare host (example.atlassian.net); assume HTTPS when no scheme is given.
+    if site and "://" not in site:
+        site = "https://" + site
     url = urlsplit(site)
     if url.scheme != "https" or not url.hostname or url.username or url.password or url.query or url.fragment or url.path not in ("", "/"):
         raise ValueError("Use an HTTPS Jira site URL without credentials, a path, query, or fragment.")
